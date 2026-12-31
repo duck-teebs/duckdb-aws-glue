@@ -1,5 +1,5 @@
 # name: test/sql/hive/ddl/nested_schema.test
-# description: Glue databases do not nest: CREATE SCHEMA and DROP SCHEMA with a nested path are refused and leave the database of the last name alone; a quoted name with a dot is one database
+# description: Glue databases do not nest: CREATE SCHEMA with a nested path is refused, DROP SCHEMA with one finds nothing, and both leave the database of the last name alone; a quoted name with a dot is one database
 # group: [ddl]
 
 require httpfs
@@ -47,17 +47,15 @@ CREATE SCHEMA my_datalake.ddl_nested_child;
 statement error
 DROP SCHEMA my_datalake.zz.ddl_nested_child;
 ----
-does not support nested schemas
+Schema with name ddl_nested_child does not exist
 
-statement error
+statement ok
 DROP SCHEMA IF EXISTS my_datalake.zz.ddl_nested_child CASCADE;
-----
-does not support nested schemas
 
 statement error
 DROP SCHEMA my_datalake.default.ddl_nested_child;
 ----
-does not support nested schemas
+Schema with name ddl_nested_child does not exist
 
 query I
 SELECT database_name FROM glue_get_database_response('my_datalake.ddl_nested_child');
